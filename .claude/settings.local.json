@@ -2,7 +2,15 @@
   "permissions": {
     "allow": [
       "Read(//c/Users/khans/Desktop/**)",
-      "Bash(npx create-next-app@latest my-website --typescript --tailwind --app --src-dir --import-alias \"@/*\" --no-eslint --yes)"
+      "Bash(npx create-next-app@latest my-website --typescript --tailwind --app --src-dir --import-alias \"@/*\" --no-eslint --yes)",
+      "Bash(npx shadcn@latest add sonner --yes)",
+      "Bash(npx tsc:*)",
+      "Bash(npx shadcn@latest add button input card label select separator avatar dropdown-menu textarea badge --yes)",
+      "Bash(npm run:*)",
+      "Bash(taskkill /PID 29164 /F)",
+      "Bash(cmd.exe:*)",
+      "Bash(powershell.exe:*)",
+      "Bash(npm install *)"
     ]
   }
 }
