@@ -10,7 +10,9 @@
       "Bash(taskkill /PID 29164 /F)",
       "Bash(cmd.exe:*)",
       "Bash(powershell.exe:*)",
-      "Bash(npm install *)"
+      "Bash(npm install *)",
+      "Bash(xargs grep *)",
+      "Bash(npm uninstall *)"
     ]
   }
 }

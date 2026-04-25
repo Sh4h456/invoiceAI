@@ -100,5 +100,43 @@ export async function POST(request: Request) {
     .update({ next_invoice_no: num + 1 })
     .eq("id", user.id)
 
-  return NextResponse.json(invoice, { status: 201 })
+  // Auto-save client: find or create by name (case-insensitive)
+  const clientName  = invoiceData.client_name as string
+  const clientEmail = (invoiceData.client_email as string | null) || null
+
+  const { data: existingClient } = await supabase
+    .from("clients")
+    .select("id")
+    .eq("user_id", user.id)
+    .ilike("name", clientName)
+    .maybeSingle()
+
+  let clientId: string | null = null
+
+  if (existingClient) {
+    clientId = existingClient.id
+    if (clientEmail) {
+      await supabase
+        .from("clients")
+        .update({ email: clientEmail, updated_at: new Date().toISOString() })
+        .eq("id", clientId)
+    }
+  } else {
+    const { data: newClient } = await supabase
+      .from("clients")
+      .insert({ user_id: user.id, name: clientName, email: clientEmail })
+      .select("id")
+      .single()
+    clientId = newClient?.id ?? null
+  }
+
+  // Link client_id back onto the invoice
+  if (clientId) {
+    await supabase
+      .from("invoices")
+      .update({ client_id: clientId })
+      .eq("id", invoice.id)
+  }
+
+  return NextResponse.json({ ...invoice, client_id: clientId }, { status: 201 })
 }

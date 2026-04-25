@@ -2,23 +2,17 @@ import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { Sidebar } from "@/components/layout/Sidebar"
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) {
-    redirect("/login")
-  }
+  if (!user) redirect("/login")
 
   return (
     <div className="flex h-screen bg-slate-50">
       <Sidebar />
       <main className="flex-1 overflow-y-auto">
-        <div className="max-w-5xl mx-auto px-6 py-8">
+        {/* top padding on mobile to clear the fixed header, bottom padding to clear bottom nav */}
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-24 md:pt-8 md:pb-8">
           {children}
         </div>
       </main>

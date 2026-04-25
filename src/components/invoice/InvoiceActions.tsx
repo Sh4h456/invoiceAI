@@ -20,7 +20,7 @@ export function InvoiceActions({ invoice }: { invoice: Invoice }) {
         ...invoice,
         status,
         paid_at: status === "paid" ? new Date().toISOString() : invoice.paid_at,
-        items: invoice.items ?? [],
+        items: invoice.items ?? invoice.invoice_items ?? [],
       }),
     })
     if (res.ok) {
@@ -67,7 +67,7 @@ export function InvoiceActions({ invoice }: { invoice: Invoice }) {
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 flex-wrap">
       {invoice.status === "draft" && (
         <Button
           variant="outline"

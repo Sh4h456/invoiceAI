@@ -1,8 +1,8 @@
-import { GoogleGenerativeAI } from "@google/generative-ai"
+import OpenAI from "openai"
 import { ParsedInvoiceSchema } from "@/lib/validations/invoice.schema"
 import { ParsedInvoice } from "@/types/invoice.types"
 
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY!)
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
 const SYSTEM_PROMPT = `You are an invoice data extractor. Extract structured invoice data from natural language descriptions.
 
@@ -43,16 +43,17 @@ export async function parseInvoicePrompt(
   prompt: string,
   today: string
 ): Promise<ParsedInvoice> {
-  const model = genAI.getGenerativeModel({
-    model: "gemini-2.0-flash",
-    systemInstruction: SYSTEM_PROMPT.replace("{TODAY}", today),
+  const result = await openai.chat.completions.create({
+    model: "gpt-4o-mini",
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: SYSTEM_PROMPT.replace("{TODAY}", today) },
+      { role: "user", content: prompt },
+    ],
   })
 
-  const result = await model.generateContent(prompt)
-  const text = result.response.text().trim()
-
-  // Strip markdown code fences if Gemini adds them anyway
-  const json = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim()
+  const text = result.choices[0].message.content?.trim() ?? ""
+  const json = text
 
   let parsed: unknown
   try {

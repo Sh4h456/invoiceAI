@@ -32,7 +32,7 @@ export async function PUT(
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const body = await request.json()
-  const { items, ...invoiceData } = body
+  const { items, invoice_items, ...invoiceData } = body
 
   // Recompute totals
   const subtotal = (items as { amount: number }[]).reduce(

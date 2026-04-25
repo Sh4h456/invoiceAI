@@ -34,6 +34,7 @@ export interface Invoice {
   created_at: string
   updated_at: string
   items?: InvoiceItem[]
+  invoice_items?: InvoiceItem[]
 }
 
 export interface ParsedInvoice {
