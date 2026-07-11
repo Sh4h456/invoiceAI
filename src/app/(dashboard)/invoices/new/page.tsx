@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useForm, FormProvider } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -20,21 +20,19 @@ import { toast } from "sonner"
 function Section({
   icon: Icon,
   title,
-  accent = "indigo",
   children,
 }: {
   icon: React.ElementType
   title: string
-  accent?: string
   children: React.ReactNode
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-      <div className="flex items-center gap-2.5 px-6 py-4 border-b border-gray-100 bg-gray-50/50">
-        <div className={`w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0`}>
-          <Icon className="w-3.5 h-3.5 text-indigo-600" />
+    <div className="panel rounded-2xl overflow-hidden">
+      <div className="flex items-center gap-2.5 px-6 py-4 border-b border-white/[0.06] bg-white/[0.02]">
+        <div className="w-7 h-7 rounded-lg bg-brand-500/15 border border-brand-500/20 flex items-center justify-center flex-shrink-0">
+          <Icon className="w-3.5 h-3.5 text-brand-400" />
         </div>
-        <h2 className="font-semibold text-gray-800 text-sm">{title}</h2>
+        <h2 className="font-medium text-zinc-200 text-sm">{title}</h2>
       </div>
       <div className="p-6">{children}</div>
     </div>
@@ -45,15 +43,17 @@ function Section({
 function Field({ label, children, error }: { label: string; children: React.ReactNode; error?: string }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{label}</Label>
+      <Label className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">{label}</Label>
       {children}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="text-xs text-red-400">{error}</p>}
     </div>
   )
 }
 
 /* ── Styled input class ── */
-const inputCls = "h-10 bg-white border-gray-200 text-gray-900 placeholder:text-gray-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/10 rounded-xl text-sm"
+const inputCls = "h-10 rounded-xl bg-white/[0.04] border-white/10 text-white placeholder:text-zinc-600 focus-visible:ring-brand-500/60 focus-visible:ring-offset-0 focus-visible:border-brand-500/50 text-sm [color-scheme:dark]"
+
+const DRAFT_KEY = "invoiceai_new_draft"
 
 export default function NewInvoicePage() {
   const router = useRouter()
@@ -76,6 +76,32 @@ export default function NewInvoicePage() {
       items: [{ description: "", quantity: 1, unit: "hours", unit_price: 0, amount: 0 }],
     },
   })
+
+  // Restore on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(DRAFT_KEY)
+      if (!saved) return
+      const { values, showForm: sf, prompt } = JSON.parse(saved)
+      if (values) form.reset(values)
+      if (sf)     setShowForm(true)
+      if (prompt) setAiPrompt(prompt)
+    } catch {}
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Auto-save on every change
+  const watchedValues = form.watch()
+  useEffect(() => {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        values: watchedValues,
+        showForm,
+        prompt: aiPrompt,
+      }))
+    } catch {}
+  }, [watchedValues, showForm, aiPrompt])
+
 
   function handleParsed(data: ParsedInvoice) {
     form.setValue("client_name",  data.client_name  ?? "")
@@ -104,6 +130,7 @@ export default function NewInvoicePage() {
       })
       const data = await res.json()
       if (!res.ok) { toast.error(data.error ?? "Failed to save invoice"); return }
+      localStorage.removeItem(DRAFT_KEY)
       toast.success("Invoice saved!")
       router.push(`/invoices/${data.id}`)
     } catch {
@@ -127,13 +154,13 @@ export default function NewInvoicePage() {
       <div className="flex items-center gap-3 mb-7">
         <Link
           href="/invoices"
-          className="w-8 h-8 flex items-center justify-center rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-700 transition-colors"
+          className="w-8 h-8 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.07] hover:bg-white/[0.08] text-zinc-400 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold text-gray-900">New Invoice</h1>
-          <p className="text-sm text-gray-400">Describe your work or fill in manually</p>
+          <h1 className="text-xl font-semibold tracking-tight text-white">New Invoice</h1>
+          <p className="text-sm text-zinc-500">Describe your work or fill in manually</p>
         </div>
       </div>
 
@@ -152,7 +179,7 @@ export default function NewInvoicePage() {
         <div className="text-center py-2">
           <button
             onClick={() => setShowForm(true)}
-            className="text-sm text-gray-400 hover:text-indigo-600 underline underline-offset-2 transition-colors"
+            className="text-sm text-zinc-500 hover:text-brand-300 underline underline-offset-4 transition-colors"
           >
             Or fill in manually
           </button>
@@ -174,7 +201,7 @@ export default function NewInvoicePage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <Field label="Client Name *" error={form.formState.errors.client_name?.message}>
                         <div className="relative">
-                          <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                          <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 pointer-events-none" />
                           <Input
                             {...form.register("client_name")}
                             placeholder="John Smith"
@@ -184,7 +211,7 @@ export default function NewInvoicePage() {
                       </Field>
                       <Field label="Client Email">
                         <div className="relative">
-                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 pointer-events-none" />
                           <Input
                             {...form.register("client_email")}
                             type="email"
@@ -196,7 +223,7 @@ export default function NewInvoicePage() {
                     </div>
                     <Field label="Client Address">
                       <div className="relative">
-                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 pointer-events-none" />
                         <Input
                           {...form.register("client_address")}
                           placeholder="123 Main St, City, State"
@@ -217,7 +244,7 @@ export default function NewInvoicePage() {
                   <Textarea
                     {...form.register("notes")}
                     placeholder="Payment instructions, bank details, thank you note…"
-                    className="min-h-[90px] resize-none bg-white border-gray-200 text-gray-900 placeholder:text-gray-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/10 rounded-xl text-sm"
+                    className="min-h-[90px] resize-none rounded-xl bg-white/[0.04] border-white/10 text-white placeholder:text-zinc-600 focus-visible:ring-brand-500/60 focus-visible:ring-offset-0 focus-visible:border-brand-500/50 text-sm"
                   />
                 </Section>
               </div>
@@ -236,10 +263,10 @@ export default function NewInvoicePage() {
                     </Field>
                     <Field label="Currency">
                       <div className="relative">
-                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none z-10" />
+                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 pointer-events-none z-10" />
                         <select
                           {...form.register("currency")}
-                          className="w-full h-10 pl-9 pr-3 rounded-xl border border-gray-200 bg-white text-sm text-gray-900 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/10 focus:outline-none appearance-none"
+                          className="w-full h-10 pl-9 pr-3 rounded-xl border border-white/10 bg-white/[0.04] text-sm text-white focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/30 focus:outline-none appearance-none [&>option]:bg-raised [&>option]:text-white"
                         >
                           <option value="USD">USD ($)</option>
                           <option value="EUR">EUR (€)</option>
@@ -253,7 +280,7 @@ export default function NewInvoicePage() {
                     <div className="grid grid-cols-2 gap-3">
                       <Field label="Tax Rate (%)">
                         <div className="relative">
-                          <Percent className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                          <Percent className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-600 pointer-events-none" />
                           <Input
                             {...form.register("tax_rate", { valueAsNumber: true })}
                             type="number" step="0.01" min="0" max="100" placeholder="0"
@@ -263,7 +290,7 @@ export default function NewInvoicePage() {
                       </Field>
                       <Field label="Discount ($)">
                         <div className="relative">
-                          <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                          <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-600 pointer-events-none" />
                           <Input
                             {...form.register("discount_amount", { valueAsNumber: true })}
                             type="number" step="0.01" min="0" placeholder="0.00"
@@ -276,27 +303,27 @@ export default function NewInvoicePage() {
                 </Section>
 
                 {/* Totals */}
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div className="panel rounded-2xl overflow-hidden">
                   <div className="px-5 py-4 space-y-2.5">
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">Subtotal</span>
-                      <span className="font-medium text-gray-800">{formatCurrency(subtotal, currency)}</span>
+                      <span className="text-zinc-500">Subtotal</span>
+                      <span className="font-mono text-zinc-200">{formatCurrency(subtotal, currency)}</span>
                     </div>
                     {taxRate > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-500">Tax ({taxRate}%)</span>
-                        <span className="font-medium text-gray-800">{formatCurrency(taxAmount, currency)}</span>
+                        <span className="text-zinc-500">Tax ({taxRate}%)</span>
+                        <span className="font-mono text-zinc-200">{formatCurrency(taxAmount, currency)}</span>
                       </div>
                     )}
                     {discount > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-500">Discount</span>
-                        <span className="font-medium text-emerald-600">−{formatCurrency(discount, currency)}</span>
+                        <span className="text-zinc-500">Discount</span>
+                        <span className="font-mono text-emerald-300">−{formatCurrency(discount, currency)}</span>
                       </div>
                     )}
-                    <div className="flex justify-between items-center border-t border-gray-100 pt-3 mt-1">
-                      <span className="font-bold text-gray-900">Total</span>
-                      <span className="text-lg font-black text-indigo-600">{formatCurrency(total, currency)}</span>
+                    <div className="flex justify-between items-center border-t border-white/[0.08] pt-3 mt-1">
+                      <span className="font-medium text-white">Total</span>
+                      <span className="text-lg font-mono font-semibold text-brand-300">{formatCurrency(total, currency)}</span>
                     </div>
                   </div>
                 </div>
@@ -307,15 +334,15 @@ export default function NewInvoicePage() {
                     type="button"
                     onClick={form.handleSubmit((v) => onSubmit(v, "sent"))}
                     disabled={saving}
-                    className="w-full h-11 gradient-animate text-white font-semibold rounded-xl shadow-md hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-60"
+                    className="w-full h-11 bg-white text-zinc-950 font-medium rounded-xl hover:bg-zinc-200 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                    Save & Mark as Sent
+                    Save &amp; Mark as Sent
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="w-full h-11 bg-white border border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center justify-center gap-2 disabled:opacity-60 text-sm"
+                    className="w-full h-11 glass text-zinc-200 font-medium rounded-xl hover:bg-white/[0.07] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
                   >
                     <Save className="w-4 h-4" /> Save as Draft
                   </button>

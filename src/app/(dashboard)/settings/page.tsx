@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import { Loader2, Save, Building2, MapPin, FileText, CreditCard } from "lucide-react"
 import { toast } from "sonner"
 import { BusinessProfile } from "@/types/invoice.types"
@@ -19,8 +17,8 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-sm font-medium text-gray-700">{label}</label>
-      {hint && <p className="text-xs text-gray-400">{hint}</p>}
+      <label className="block text-sm font-medium text-zinc-300">{label}</label>
+      {hint && <p className="text-xs text-zinc-600">{hint}</p>}
       {children}
     </div>
   )
@@ -38,14 +36,14 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-      <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
-        <div className="w-8 h-8 bg-indigo-50 rounded-lg flex items-center justify-center">
-          <Icon className="w-4 h-4 text-indigo-600" />
+    <div className="panel rounded-2xl overflow-hidden">
+      <div className="px-6 py-4 border-b border-white/[0.06] bg-white/[0.02] flex items-center gap-3">
+        <div className="w-8 h-8 rounded-lg bg-brand-500/15 border border-brand-500/20 flex items-center justify-center">
+          <Icon className="w-4 h-4 text-brand-400" />
         </div>
         <div>
-          <h2 className="font-semibold text-gray-900 text-sm">{title}</h2>
-          <p className="text-xs text-gray-400">{description}</p>
+          <h2 className="font-medium text-zinc-200 text-sm">{title}</h2>
+          <p className="text-xs text-zinc-600">{description}</p>
         </div>
       </div>
       <div className="px-6 py-5 space-y-4">{children}</div>
@@ -54,7 +52,7 @@ function Section({
 }
 
 const inputClass =
-  "w-full h-9 px-3 rounded-md border border-gray-300 bg-white text-gray-900 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+  "w-full h-10 px-3 rounded-xl border border-white/10 bg-white/[0.04] text-white text-sm placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/50 transition"
 
 export default function SettingsPage() {
   const [profile, setProfile] = useState<Partial<BusinessProfile>>({})
@@ -94,7 +92,7 @@ export default function SettingsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-400" />
       </div>
     )
   }
@@ -103,13 +101,13 @@ export default function SettingsPage() {
     <div className="max-w-2xl">
       {/* Page Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Business Settings</h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-white">Business Settings</h1>
+        <p className="text-sm text-zinc-500 mt-1">
           This information appears on all your invoices and PDFs.
         </p>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-6">
+      <form onSubmit={handleSave} className="space-y-5">
 
         {/* Company Information */}
         <Section
@@ -268,7 +266,7 @@ export default function SettingsPage() {
           description="Printed at the bottom of every invoice"
         >
           <textarea
-            className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white text-gray-900 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition resize-none min-h-[100px]"
+            className="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-white text-sm placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/50 transition resize-none min-h-[100px]"
             value={profile.payment_notes ?? ""}
             onChange={(e) => update("payment_notes", e.target.value)}
             placeholder="e.g. Please pay via bank transfer to Account #1234, Routing #5678. Thank you for your business!"
@@ -280,7 +278,7 @@ export default function SettingsPage() {
           <Button
             type="submit"
             disabled={saving}
-            className="w-full h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm"
+            className="w-full h-11 rounded-xl bg-white text-zinc-950 font-medium hover:bg-zinc-200 transition-colors text-sm"
           >
             {saving ? (
               <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Saving…</>

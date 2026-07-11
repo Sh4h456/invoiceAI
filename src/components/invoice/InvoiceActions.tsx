@@ -85,7 +85,7 @@ export function InvoiceActions({ invoice }: { invoice: Invoice }) {
           size="sm"
           onClick={() => updateStatus("paid")}
           disabled={loading !== null}
-          className="text-green-600 border-green-200 hover:bg-green-50"
+          className="text-emerald-300 border-emerald-400/25 hover:bg-emerald-400/10 hover:text-emerald-200"
         >
           {loading === "paid" ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4 mr-1" />}
           Mark Paid
@@ -105,7 +105,7 @@ export function InvoiceActions({ invoice }: { invoice: Invoice }) {
         size="sm"
         onClick={deleteInvoice}
         disabled={loading !== null}
-        className="text-red-500 border-red-200 hover:bg-red-50"
+        className="text-red-400 border-red-400/25 hover:bg-red-400/10 hover:text-red-300"
       >
         <Trash2 className="w-4 h-4" />
       </Button>

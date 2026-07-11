@@ -4,7 +4,7 @@ import { formatCurrency, formatDate } from "@/lib/utils"
 import { InvoiceStatusBadge } from "@/components/invoice/InvoiceStatusBadge"
 import { InvoiceStatus, InvoiceItem } from "@/types/invoice.types"
 import { InvoiceActions } from "@/components/invoice/InvoiceActions"
-import { ArrowLeft, Building2 } from "lucide-react"
+import { ArrowLeft, Building2, Sparkles } from "lucide-react"
 import Link from "next/link"
 
 export default async function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -25,15 +25,15 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
       {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <Link href="/invoices" className="w-8 h-8 flex items-center justify-center rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-500 flex-shrink-0 transition-colors">
+          <Link href="/invoices" className="w-8 h-8 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.07] hover:bg-white/[0.08] text-zinc-400 hover:text-white flex-shrink-0 transition-colors">
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-2xl font-bold text-gray-900">{invoice.invoice_number}</h1>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-lg sm:text-2xl font-semibold tracking-tight text-white font-mono">{invoice.invoice_number}</h1>
               <InvoiceStatusBadge status={invoice.status as InvoiceStatus} />
             </div>
-            <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Created {formatDate(invoice.created_at)}</p>
+            <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">Created {formatDate(invoice.created_at)}</p>
           </div>
         </div>
         {/* Actions wrap on mobile */}
@@ -45,41 +45,41 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Main Invoice Card */}
         <div className="lg:col-span-2">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="panel rounded-2xl overflow-hidden">
 
             {/* Invoice header — stacks on mobile */}
-            <div className="px-5 sm:px-8 py-5 sm:py-6 border-b border-gray-100 flex flex-col sm:flex-row sm:justify-between gap-4">
+            <div className="px-5 sm:px-8 py-5 sm:py-6 border-b border-white/[0.06] flex flex-col sm:flex-row sm:justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <Building2 className="w-4 h-4 text-indigo-600 flex-shrink-0" />
-                  <span className="font-bold text-gray-900">{profile?.company_name ?? "Your Company"}</span>
+                  <Building2 className="w-4 h-4 text-brand-400 flex-shrink-0" />
+                  <span className="font-medium text-white">{profile?.company_name ?? "Your Company"}</span>
                 </div>
-                {profile?.address_line1 && <p className="text-sm text-gray-400">{profile.address_line1}</p>}
-                {profile?.email && <p className="text-sm text-gray-400">{profile.email}</p>}
+                {profile?.address_line1 && <p className="text-sm text-zinc-500">{profile.address_line1}</p>}
+                {profile?.email && <p className="text-sm text-zinc-500">{profile.email}</p>}
               </div>
               <div className="sm:text-right">
-                <div className="text-2xl sm:text-3xl font-bold text-indigo-600">INVOICE</div>
-                <div className="text-sm text-gray-400 mt-1">#{invoice.invoice_number}</div>
+                <div className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">Invoice</div>
+                <div className="text-sm text-zinc-500 mt-1 font-mono">#{invoice.invoice_number}</div>
               </div>
             </div>
 
             {/* Bill To + Dates — stacks on mobile */}
-            <div className="px-5 sm:px-8 py-5 border-b border-gray-100 flex flex-col sm:flex-row sm:justify-between gap-4">
+            <div className="px-5 sm:px-8 py-5 border-b border-white/[0.06] flex flex-col sm:flex-row sm:justify-between gap-4">
               <div>
-                <div className="text-xs text-gray-400 uppercase tracking-wide mb-1">Bill To</div>
-                <div className="font-semibold text-gray-900">{invoice.client_name}</div>
-                {invoice.client_email   && <div className="text-sm text-gray-500">{invoice.client_email}</div>}
-                {invoice.client_address && <div className="text-sm text-gray-500">{invoice.client_address}</div>}
+                <div className="text-[10px] text-zinc-600 uppercase tracking-widest mb-1.5">Bill To</div>
+                <div className="font-medium text-zinc-100">{invoice.client_name}</div>
+                {invoice.client_email   && <div className="text-sm text-zinc-500">{invoice.client_email}</div>}
+                {invoice.client_address && <div className="text-sm text-zinc-500">{invoice.client_address}</div>}
               </div>
               <div className="sm:text-right space-y-1 text-sm">
                 <div>
-                  <span className="text-gray-400">Issue Date: </span>
-                  <span className="text-gray-700 font-medium">{formatDate(invoice.issue_date)}</span>
+                  <span className="text-zinc-600">Issue Date: </span>
+                  <span className="text-zinc-300">{formatDate(invoice.issue_date)}</span>
                 </div>
                 {invoice.due_date && (
                   <div>
-                    <span className="text-gray-400">Due Date: </span>
-                    <span className="text-gray-700 font-medium">{formatDate(invoice.due_date)}</span>
+                    <span className="text-zinc-600">Due Date: </span>
+                    <span className="text-zinc-300">{formatDate(invoice.due_date)}</span>
                   </div>
                 )}
               </div>
@@ -91,19 +91,19 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
               <div className="hidden sm:block">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-100">
+                    <tr className="border-b border-white/[0.06]">
                       {["Description", "Qty", "Rate", "Amount"].map((h, i) => (
-                        <th key={h} className={`py-2 text-xs font-medium text-gray-400 uppercase tracking-wide ${i === 0 ? "text-left" : "text-right"}`}>{h}</th>
+                        <th key={h} className={`py-2 text-[11px] font-medium text-zinc-600 uppercase tracking-wider ${i === 0 ? "text-left" : "text-right"}`}>{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {items.map((item, i) => (
-                      <tr key={i} className="border-b border-gray-50">
-                        <td className="py-3 text-gray-700">{item.description}</td>
-                        <td className="py-3 text-right text-gray-500">{item.quantity} {item.unit ?? ""}</td>
-                        <td className="py-3 text-right text-gray-500">{formatCurrency(item.unit_price, invoice.currency)}</td>
-                        <td className="py-3 text-right font-medium text-gray-900">{formatCurrency(item.amount, invoice.currency)}</td>
+                      <tr key={i} className="border-b border-white/[0.04]">
+                        <td className="py-3 text-zinc-300">{item.description}</td>
+                        <td className="py-3 text-right text-zinc-500 font-mono">{item.quantity} {item.unit ?? ""}</td>
+                        <td className="py-3 text-right text-zinc-500 font-mono">{formatCurrency(item.unit_price, invoice.currency)}</td>
+                        <td className="py-3 text-right font-mono text-zinc-100">{formatCurrency(item.amount, invoice.currency)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -113,12 +113,12 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
               {/* Mobile line items */}
               <div className="sm:hidden space-y-3">
                 {items.map((item, i) => (
-                  <div key={i} className="bg-gray-50 rounded-xl p-3">
+                  <div key={i} className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
                     <div className="flex justify-between items-start gap-2 mb-1">
-                      <p className="text-sm font-medium text-gray-800 flex-1">{item.description}</p>
-                      <p className="text-sm font-bold text-gray-900 flex-shrink-0">{formatCurrency(item.amount, invoice.currency)}</p>
+                      <p className="text-sm text-zinc-200 flex-1">{item.description}</p>
+                      <p className="text-sm font-mono font-medium text-white flex-shrink-0">{formatCurrency(item.amount, invoice.currency)}</p>
                     </div>
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-zinc-600 font-mono">
                       {item.quantity} {item.unit ?? ""} × {formatCurrency(item.unit_price, invoice.currency)}
                     </p>
                   </div>
@@ -130,24 +130,24 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
             <div className="px-5 sm:px-8 pb-6 flex justify-end">
               <div className="w-full sm:w-56 space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-gray-400">Subtotal</span>
-                  <span>{formatCurrency(invoice.subtotal, invoice.currency)}</span>
+                  <span className="text-zinc-600">Subtotal</span>
+                  <span className="text-zinc-300 font-mono">{formatCurrency(invoice.subtotal, invoice.currency)}</span>
                 </div>
                 {invoice.tax_rate > 0 && (
                   <div className="flex justify-between">
-                    <span className="text-gray-400">Tax ({invoice.tax_rate}%)</span>
-                    <span>{formatCurrency(invoice.tax_amount, invoice.currency)}</span>
+                    <span className="text-zinc-600">Tax ({invoice.tax_rate}%)</span>
+                    <span className="text-zinc-300 font-mono">{formatCurrency(invoice.tax_amount, invoice.currency)}</span>
                   </div>
                 )}
                 {invoice.discount_amount > 0 && (
                   <div className="flex justify-between">
-                    <span className="text-gray-400">Discount</span>
-                    <span className="text-emerald-600">−{formatCurrency(invoice.discount_amount, invoice.currency)}</span>
+                    <span className="text-zinc-600">Discount</span>
+                    <span className="text-emerald-300 font-mono">−{formatCurrency(invoice.discount_amount, invoice.currency)}</span>
                   </div>
                 )}
-                <div className="flex justify-between font-bold text-base border-t border-gray-200 pt-2">
-                  <span>Total</span>
-                  <span className="text-indigo-600">{formatCurrency(invoice.total, invoice.currency)}</span>
+                <div className="flex justify-between font-medium text-base border-t border-white/[0.08] pt-2.5">
+                  <span className="text-white">Total</span>
+                  <span className="text-brand-300 font-mono">{formatCurrency(invoice.total, invoice.currency)}</span>
                 </div>
               </div>
             </div>
@@ -155,9 +155,9 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
             {/* Notes */}
             {invoice.notes && (
               <div className="px-5 sm:px-8 pb-6">
-                <div className="bg-gray-50 rounded-xl p-4">
-                  <div className="text-xs text-gray-400 uppercase tracking-wide mb-1">Notes</div>
-                  <p className="text-sm text-gray-600">{invoice.notes}</p>
+                <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-4">
+                  <div className="text-[10px] text-zinc-600 uppercase tracking-widest mb-1.5">Notes</div>
+                  <p className="text-sm text-zinc-400">{invoice.notes}</p>
                 </div>
               </div>
             )}
@@ -167,9 +167,11 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         {/* Right column */}
         <div className="space-y-4">
           {invoice.ai_prompt && (
-            <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
-              <div className="text-xs text-indigo-500 uppercase tracking-wide mb-2 font-medium">AI Generated From</div>
-              <p className="text-sm text-indigo-700 italic">&ldquo;{invoice.ai_prompt}&rdquo;</p>
+            <div className="rounded-2xl border border-brand-500/20 bg-brand-500/[0.06] p-5">
+              <div className="flex items-center gap-1.5 text-[10px] text-brand-300 uppercase tracking-widest mb-2.5 font-medium">
+                <Sparkles className="w-3 h-3" /> AI Generated From
+              </div>
+              <p className="text-sm text-zinc-300 italic">&ldquo;{invoice.ai_prompt}&rdquo;</p>
             </div>
           )}
         </div>
